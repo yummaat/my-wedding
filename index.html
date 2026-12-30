@@ -452,6 +452,7 @@ const Core = (() => {
   const cuts = new Map(), RTL = /[\u0590-\u08ff\ufb1d-\ufefc]/, seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null;
   // แบ่งเป็นตัวอักษรที่มองเห็น สระและวรรณยุกต์ติดไปกับพยัญชนะ อักษรอาหรับต่อกันจึงไม่แบ่ง
   // ตำแหน่งแต่ละตัวรวมระยะเฉพาะคู่ (kerning) ของฟอนต์แล้ว joins: ใช้ตัวเชื่อม (ligature) ของฟอนต์หรือไม่
+  const PAIR = /^(a[bhmnpr]|br|c[bhr]|e[bhmnpr]|ll|o[bhmnpr]|qr|u[bhmnpr])$/;   // คู่ที่ Brillant มีตัวเชื่อม
   function split(g, txt, joins) {
     const key = g.font + '|' + txt + '|' + !!joins; let c = cuts.get(key); if (c) return c; if (cuts.size > 60) cuts.clear();
     const wide = t => g.measureText(t).width, bare = t => { if (!('fontKerning' in g)) return wide(t); g.fontKerning = 'none'; const v = wide(t); g.fontKerning = 'auto'; return v; };
@@ -459,18 +460,28 @@ const Core = (() => {
     const list = seg ? [...seg.segment(txt)].map(q => q.segment) : txt.match(/[^\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\u0300-\u036f][\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\u0300-\u036f]*/g) || [txt], bits = []; let x = 0;
     list.forEach((t, i) => {
       const last = bits[bits.length - 1], prev = list[i - 1]; let near = 0;
-      if (prev !== undefined) { const linked = Math.abs(bare(prev + t) - bare(prev) - bare(t)) > parseFloat(g.font.match(/([\d.]+)px/)[1]) * .002; if (linked && joins) { const w = wide(last.t + t); x += w - last.w; last.t += t; last.w = w; return; } if (!linked) near = wide(prev + t) - wide(prev) - wide(t); }
+      if (prev !== undefined) { const linked = PAIR.test(prev + t); if (joins && (linked || last.t === 'br' && t === 'a')) { const w = wide(last.t + t), one = wide(t); last.bits ??= [{ t: last.t, x: 0, w: last.w }]; last.bits.push({ t, x: w - one, w: one }); x += w - last.w; last.t += t; last.w = w; return; } if (!linked) near = wide(prev + t) - wide(prev) - wide(t); }
       const w = wide(t) + (t === ' ' && !THAI.test(txt) ? parseFloat(g.font.match(/([\d.]+)px/)[1]) * .1 : 0); bits.push({ t, x: x + near, w }); x += near + w;   // ช่องไฟระหว่างคำของ Brillant แคบมาก เผื่อเพิ่มเล็กน้อย
     });
-    bits.forEach(q => q.x -= x / 2); c = { all: x, rtl: false, bits }; cuts.set(key, c); return c;
+    bits.forEach(q => q.x -= x / 2); c = { all: x, rtl: false, bits };
+    if (bits.some(q => q.bits)) c.loose = { all: x, rtl: false, bits: bits.flatMap(q => q.bits ? q.bits.map(v => ({ ...v, x: q.x + v.x })) : [q]) };
+    cuts.set(key, c); return c;
   }
   /* w: 0 ถึง 1 เข้ามาแล้วแค่ไหน, sway: [แรง 0 ถึง 1, รอบ] ไหวเบา ๆ ตอนค้าง */
   function say(g, txt, x, y, b, w, kind, sway, o) {
-    if (w <= 0) return; const c = split(g, txt, o.joins), N = c.bits.length, base = g.globalAlpha, eo = v => 1 - (1 - v) ** 3, slow = (1 - Math.cos(Math.PI * w)) / 2; g.textAlign = 'left'; g.lineJoin = 'round'; g.strokeStyle = g.fillStyle;
+    if (w <= 0) return; let c = split(g, txt, o.joins), tie = 1; if (c.loose && kind !== 'none' && w < 1) { tie = clamp((w - LINK) / (1 - LINK)); w = clamp(w / LINK); if (tie <= 0) c = c.loose; } const N = c.bits.length, base = g.globalAlpha, eo = v => 1 - (1 - v) ** 3, slow = (1 - Math.cos(Math.PI * w)) / 2; g.textAlign = 'left'; g.lineJoin = 'round'; g.strokeStyle = g.fillStyle;
     // เสริมเส้นบางของ Brillant ให้เห็นชัดจากระยะไกล ไม่แตะอักษรไทยและอาหรับ
     const type = (t, px, py) => { g.fillText(t, px, py); if (o.thick && !THAI.test(t) && !RTL.test(t)) { g.lineWidth = o.thick * b * .05; g.strokeText(t, px, py); } };
     const each = fn => c.bits.forEach((q, i) => { const st = N > 1 ? i / (N - 1) * .55 : 0, e = clamp((w - st) / .45), lift = sway[0] ? sway[0] * b * .055 * Math.sin(TAU * sway[1] - (N > 1 ? i * .45 : 0)) : 0; if (e <= 0 || !q.t.trim()) return; g.save(); fn(q, eo(e), e, i, lift); g.restore(); });
     const put = (q, dx, dy) => type(q.t, x + q.x + dx, y + dy);
+    if (tie > 0 && tie < 1) {   // ตัวอักษรเข้าที่ครบแล้ว เส้นเชื่อมค่อย ๆ ลากจากซ้ายไปขวา ไล่ทีละคู่
+      const z = parseFloat(g.font.match(/([\d.]+)px/)[1]), L = c.bits.filter(q => q.bits); g.textAlign = 'left';
+      for (const q of c.bits) { if (!q.bits) { if (q.t.trim()) put(q, 0, 0); continue; } const i = L.indexOf(q), st = L.length > 1 ? i / (L.length - 1) * .4 : 0, e = sine(st, st + .6, tie), a = q.bits[1].x - z * .42, b2 = q.bits[q.bits.length - 1].x + z * .5, cut = x + q.x + a + (b2 - a) * e, far = q.w + z;
+        if (e >= 1) { put(q, 0, 0); continue; } if (e <= 0) { for (const v of q.bits) type(v.t, x + q.x + v.x, y); continue; }
+        { g.save(); g.beginPath(); g.rect(cut - .3, y - z * 1.6, far * 2, z * 2.6); g.clip(); for (const v of q.bits) type(v.t, x + q.x + v.x, y); g.restore(); }
+        { g.save(); g.beginPath(); g.rect(x + q.x - z, y - z * 1.6, cut - x - q.x + z + .3, z * 2.6); g.clip(); put(q, 0, 0); g.restore(); } }
+      g.textAlign = 'center'; return;
+    }
     if (kind === 'write') { g.save(); g.beginPath(); const W2 = c.all + b * .8, v = W2 * slow; g.rect(c.rtl ? x + W2 / 2 - v : x - W2 / 2, y - b * 1.7, v, b * 2.6); g.clip(); each2(); g.restore(); }
     else if (kind === 'mask') { g.save(); g.beginPath(); g.rect(x - c.all / 2 - b, y - b * 1.5, c.all + b * 2, b * 1.95); g.clip(); each((q, e, _, i, l) => put(q, 0, (1 - e) * b * 1.9 + l)); g.restore(); }
     else if (kind === 'spread') { g.globalAlpha = base * clamp(w * 2.2); const e = eo(w); c.bits.forEach((q, i) => { const l = sway[0] * b * .055 * Math.sin(TAU * sway[1] - (N > 1 ? i * .45 : 0)); if (q.t.trim()) put(q, N > 1 ? (q.x + q.w / 2) * .75 * (1 - e) : 0, l); }); }
@@ -491,7 +502,7 @@ const Core = (() => {
     function each2(dy = 0) { c.bits.forEach((q, i) => put(q, 0, dy + sway[0] * b * .055 * Math.sin(TAU * sway[1] - (N > 1 ? i * .45 : 0)))); }
     g.globalAlpha = base; g.textAlign = 'center';
   }
-  const inOf = o => holdOf(o) - 1.1 / Math.max(1, speedOf(o)), TALK = 1.9, settled = o => inOf(o) + TALK;   // ข้อความเริ่มเข้า และเข้าที่ครบ
+  const inOf = o => holdOf(o) - 1.1 / Math.max(1, speedOf(o)), TALK = 1.9, LINK = .66, linkOf = o => o.joins && o.motion !== 'none' && [o.names, o.date].some(v => v && [...v].some((q, i, a) => i && PAIR.test(a[i - 1] + q))), talkOf = o => linkOf(o) ? Math.min(TALK / LINK, holdOf(o) - inOf(o) + (o.play === 'flow' ? idleOf(o) : waitOf(o)) - .1) : TALK, settled = o => inOf(o) + talkOf(o);   // ข้อความเริ่มเข้า และเข้าที่ครบ
   // ---------- หนึ่งเฟรม ----------
   /* o: {style, play: once | cycle | idle | flow (เขียน แล้วเข้าลูป idle แล้วเริ่มใหม่), names, date, show, clear, wait: วินาทีที่ค้าง, loop: วินาทีต่อรอบของลูป idle, rounds: จำนวนรอบ idle ใน flow, speed: ความเร็วเขียน 1 คือปกติ, size: ขนาดตอนจบ, writeSize: ขนาดตอนเขียน, textSize: ขนาดข้อความ (1 คือปกติ), motion: การเคลื่อนไหวของข้อความ, sway: ข้อความไหวตอนค้าง, thick: เสริมความหนาเส้นข้อความ 0 ถึง 1, joins: ตัวเชื่อมของฟอนต์, ending: ตอนจบของดอกดาว, colors: {bg, ink, extra, text}} */
   function draw(g, W, H, t, o) {
@@ -501,7 +512,7 @@ const Core = (() => {
     else {
       const H1 = holdOf(o), again = o.play !== 'once', stay = o.play === 'flow' ? idleOf(o) : waitOf(o), now = again ? t % lengthOf(o) : t; let at = Math.min(now, H1) * speedOf(o);
       if (again && now > H1 + stay) { const q = clamp((now - H1 - stay) / BACK); at = s.hold * (1 - q * q * (3 - 2 * q)); words = 1 - clamp(q * 5); }   // ลบย้อนกลับ
-      else words = clamp((now - inOf(o)) / TALK);
+      else words = clamp((now - inOf(o)) / talkOf(o));
       { const v = now - settled(o), left = again ? H1 + stay - now : 9; if (v > 0 && left > 0) sway = [sine(0, 1.5, v) * (again ? sine(0, 1.2, left) : 1), 2 * (now - H1) / loopOf(o)]; }
       c = { open: 1, gap: 0, far: 0, wide: 1, level: 1, swell: 0, rip: 0, ph: 0, off: 1, turn: 0, come: full, age: full, fat: 1, net: 0, cut: 1, clock: 99, ray: 0, fly: 1, fan: 0, melt: 1, spread: 0, amp: 0, sway: 0, near1: 1, petal: 1, dim: 0, ring: 470, whirl: 0, core: [0, 0, 0, 0, 0, 0], glow: 0, run: 0, cloth: 0, ringed: 0, spin: 0, level: 0, nest: 0, apart: 0, fat2: 0, bend: 0, wing: 0, wob: 0, tone: 0, fuse: 1, box: 0, fold: 0, rise: 1, long: 1, lit: 0, fanned: 0, solid: 1, ...s.cam(at, o) }; home = s.kind === 'panels' ? c.cut : s.kind === 'rose' ? c.near1 : clamp(1 - Math.log(c.zoom || 1) / Math.log(s.cam(0).zoom));
       if (o.play === 'flow' && now > H1 && now < H1 + stay) { const v = now - H1, soft = Math.min(3, stay / 3), a = clamp(Math.min(v, stay - v) / soft); c = { ...c, ...ease(s.idle((v % loopOf(o)) / loopOf(o), o), a * a * (3 - 2 * a), c), open: 1 }; }
@@ -1006,7 +1017,7 @@ Mediabunny was loaded twice. This will likely cause Mediabunny not to work corre
   // เลือกแล้วเล่นช่วงที่ข้อความเข้ามาให้ดูเลย
   $('motion').onchange = e => { st.motion = e.target.value; if (!st.show) st.show = true; sync(); if (st.play !== 'idle') { t = Math.max(0, Core.inOf(opts()) - .3); playing(true); } else paint(); };
   $('sway').onchange = e => { st.sway = e.target.checked; sync(); if (st.sway && !on) playing(true); paint(); };
-  $('thick').oninput = e => { st.thick = +e.target.value; sync(); still(); }; $('joins').onchange = e => { st.joins = e.target.checked; sync(); still(); };
+  $('thick').oninput = e => { st.thick = +e.target.value; sync(); still(); }; $('joins').onchange = e => { st.joins = e.target.checked; if (!st.show) st.show = true; sync(); if (st.play !== 'idle') { t = Math.max(0, Core.inOf(opts()) - .3); playing(true); } else paint(); };
   for (const k of ['show', 'clear']) $(k).onchange = e => { st[k] = e.target.checked; sync(); paint(); };
   for (const k of ['ratio', 'kind', 'size', 'fps', 'ow', 'oh']) $(k).onchange = e => { st[k] = e.target.type === 'number' ? +e.target.value : e.target.value; sync(); size(); };
   const secs = v => { if (!isFinite(v)) return; const idle = st.play === 'idle' || st.play === 'flow'; v = Math.max(idle ? 4 : 1, Math.min(600, v)); if (st.play === 'idle') t = t / len() * v; if (idle) st.loop = v; else st.wait = v; t = Math.min(t, len()); sync(); $('seek').value = t / len(); paint(); };
