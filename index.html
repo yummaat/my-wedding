@@ -208,23 +208,25 @@ const Core = (() => {
   const trace = (g, pts, P, z) => { g.beginPath(); for (let i = 0; i < pts.length; i++) { const p = P(pts[i][0], pts[i][1], z); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.closePath(); };
   // หัวกับท้องของ ج เป็นชิ้นเดียวกัน จึงใช้ขอบรวมของทั้งคู่ รอยต่อจะได้ไม่เห็น
   const body = (g, n, P, z) => { if (n > 1) return trace(g, PARTS[n].pts, P, z); g.beginPath(); for (const p of [PARTS[0], PARTS[1]]) { const N = p.pts.length, back = p.side !== PARTS[0].side; for (let i = 0; i < N; i++) { const q = p.pts[back ? N - 1 - i : i], v = P(q[0], q[1], z); i ? g.lineTo(v[0], v[1]) : g.moveTo(v[0], v[1]); } g.closePath(); } };
+  // รวมเส้นที่หนาไม่เท่ากันเป็นรูปเดียวแล้วเติมสีครั้งเดียว แทนการลากทีละท่อน เบากว่ามากบนมือถือ
+  const tube = g => { let first = true; g.beginPath(); return { add(A, B, w) { const h = w / 2, dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy); if (first) { g.moveTo(A[0] + h, A[1]); g.arc(A[0], A[1], h, 0, TAU); first = false; } if (L > .01) { const x = -dy / L * h, y = dx / L * h; g.moveTo(A[0] - x, A[1] - y); g.lineTo(B[0] - x, B[1] - y); g.lineTo(B[0] + x, B[1] + y); g.lineTo(A[0] + x, A[1] + y); g.closePath(); } g.moveTo(B[0] + h, B[1]); g.arc(B[0], B[1], h, 0, TAU); }, cut() { first = true; }, done() { g.fill(); } }; };
   function ink(g, P, n, k, z, color, mate = 1) {   // mate: อีกชิ้นของ ج เขียนไปแค่ไหน
     if (k <= 0) return; const p = PARTS[n]; if (k >= 1 && (n > 1 || mate >= 1)) { trace(g, p.pts, P, z); g.fillStyle = color; g.fill(); return; }
-    g.save(); body(g, n, P, z); g.clip(); g.strokeStyle = color; g.lineCap = 'round'; const u = clamp(k) * p.all, wide = n > 1 ? [3, 6] : [2.1, 3];
+    g.save(); body(g, n, P, z); g.clip(); g.fillStyle = color; const T = tube(g), u = clamp(k) * p.all, wide = n > 1 ? [3, 6] : [2.1, 3];
     for (let i = 1; i < p.line.length && p.len[i - 1] < u; i++) {
       const a = p.line[i - 1]; let b = p.line[i]; if (p.len[i] > u) { const q = tip(n, k); b = [q[0], q[1], b[2]]; }
-      const A = P(a[0], a[1], z), B = P(b[0], b[1], z); g.lineWidth = (Math.max(a[2], b[2]) * wide[0] + wide[1]) * B[2]; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke();
+      const A = P(a[0], a[1], z), B = P(b[0], b[1], z); T.add(A, B, (Math.max(a[2], b[2]) * wide[0] + wide[1]) * B[2]);
     }
-    g.restore();
+    T.done(); g.restore();
   }
   // เส้นกลางบาง ๆ ที่ค่อยหนาจนเต็มรูปอักษร wide: 0 ถึง 1 ไล่จากต้นเส้นไปปลายเส้น
   function grow(g, P, n, k, wide, color, mate) {
-    if (k <= 0) return; if (wide >= 1 && k >= 1) return ink(g, P, n, 1, 0, color, mate); const p = PARTS[n], u = clamp(k) * p.all; g.save(); body(g, n, P, 0); g.clip(); g.strokeStyle = color; g.lineCap = 'round';
+    if (k <= 0) return; if (wide >= 1 && k >= 1) return ink(g, P, n, 1, 0, color, mate); const p = PARTS[n], u = clamp(k) * p.all; g.save(); body(g, n, P, 0); g.clip(); g.fillStyle = color; const T = tube(g);
     for (let i = 1; i < p.line.length && p.len[i - 1] < u; i++) {
       const a = p.soft[i - 1]; let b = p.soft[i]; if (p.len[i] > u) { const q = (u - p.len[i - 1]) / (p.len[i] - p.len[i - 1] || 1); b = [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, b[2]]; } const f = clamp(wide * 1.7 - .7 * (n ? p.len[i] / p.all : .12 * (1 - p.len[i] / p.all))), e = f * f * (3 - 2 * f), at = (v, w) => P(v[0] + (w[0] - v[0]) * e, v[1] + (w[1] - v[1]) * e), A = at(a, p.line[i - 1]), B = at(b, p.len[i] > u ? b : p.line[i]);
-      g.lineWidth = (7 + (Math.max(a[2], b[2]) * (n > 1 ? 3 : 2.24) + (n > 1 ? 4 : -2)) * e) * B[2]; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke();
+      T.add(A, B, (7 + (Math.max(a[2], b[2]) * (n > 1 ? 3 : 2.24) + (n > 1 ? 4 : -2)) * e) * B[2]);
     }
-    g.restore();
+    T.done(); g.restore();
   }
   const rim = (g, P, n, k, z = 0) => { if (k <= 0) return; const p = PARTS[n]; g.beginPath(); for (const run of runs(p.full, k, p.hid)) run.forEach((q, i) => { const v = P(q[0], q[1], z); i ? g.lineTo(v[0], v[1]) : g.moveTo(v[0], v[1]); }); g.stroke(); };
   // จุดเรียงแบบรังผึ้งเต็มตัวอักษร: [x, y, เวลาที่บินมาถึง, ค่าสุ่มสามตัว]
@@ -270,8 +272,9 @@ const Core = (() => {
   function comb(g, P, n, k, f, color, mate) {
     if (k <= 0) return; if (f >= .995) return ink(g, P, n, k, 0, color, mate); const p = PARTS[n], L = p.line, u = clamp(k) * p.all, M = 5;
     normal(p);
-    g.save(); body(g, n, P, 0); g.clip(); g.globalAlpha *= clamp((.995 - f) / .085); g.strokeStyle = color; g.lineCap = 'round';
-    for (let m = 0; m < M; m++) { const o = (m - 2) / 2.35; for (let i = 1; i < L.length && p.len[i - 1] < u; i++) { const h = Math.min(1, (u - p.len[i - 1]) / (p.len[i] - p.len[i - 1] || 1)), at = j => [L[j][0] + p.norm[j][0] * o * p.norm[j][2], L[j][1] + p.norm[j][1] * o * p.norm[j][2]], a = at(i - 1), b = at(i), A = P(a[0], a[1]), B = P(a[0] + (b[0] - a[0]) * h, a[1] + (b[1] - a[1]) * h), gap = p.norm[i][2] / 2.35; g.lineWidth = Math.max(.4, (Math.max(2.6, gap * .42) * (1 - f) + (gap * 2.6 + 9) * f) * B[2]); g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke(); } }
+    g.save(); body(g, n, P, 0); g.clip(); g.globalAlpha *= clamp((.995 - f) / .085); g.fillStyle = color; const T = tube(g);
+    for (let m = 0; m < M; m++) { T.cut(); const o = (m - 2) / 2.35; for (let i = 1; i < L.length && p.len[i - 1] < u; i++) { const h = Math.min(1, (u - p.len[i - 1]) / (p.len[i] - p.len[i - 1] || 1)), at = j => [L[j][0] + p.norm[j][0] * o * p.norm[j][2], L[j][1] + p.norm[j][1] * o * p.norm[j][2]], a = at(i - 1), b = at(i), A = P(a[0], a[1]), B = P(a[0] + (b[0] - a[0]) * h, a[1] + (b[1] - a[1]) * h), gap = p.norm[i][2] / 2.35; T.add(A, B, Math.max(.4, (Math.max(2.6, gap * .42) * (1 - f) + (gap * 2.6 + 9) * f) * B[2])); } }
+    T.done();
     g.restore(); if (f > .8) { const v = g.globalAlpha; g.globalAlpha = v * clamp((f - .8) / .1); ink(g, P, n, k, 0, color, mate); g.globalAlpha = v; }
   }
   // ฝีเข็ม: ขีดเฉียงสั้น ๆ ขวางแนวเส้น สองสีสลับกัน f: 0 เห็นเป็นเข็ม ถึง 1 แน่นเป็นเนื้อเดียว
@@ -768,8 +771,9 @@ const Core = (() => {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">${said && o.faces ? `<style>${o.faces}</style>` : ''}${o.clear ? '' : `<rect width="${W}" height="${H}" fill="${s.bg}"/>`}<g transform="translate(${W / 2} ${oy.toFixed(2)}) scale(${u.toFixed(5)}) translate(-500 -500)">${LOGO.map(p => `<path fill="${s.two && /bowl|t1|t2/.test(p.name) ? s.extra : s.ink}" d="${p.d}"/>`).join('')}</g>${said ? text(o.names, y, b) + text(o.date, y + (o.names ? b * 1.18 : 0), b * .6) : ''}</svg>`;
   }
   const fonts = () => Promise.all([['Brillant', 'A&1'], ['Trirong', 'กข'], ['TrirongNum', '12'], ['Amiri', 'محمد']].map(([f, x]) => document.fonts.load('400 40px ' + f, x))).then(() => cuts.clear()).catch(() => {});
-  // ถ้าเครื่องวาดไม่ทัน ลดความละเอียดลงทีละขั้นเพื่อให้ภาพยังลื่น
-  const steady = () => { let r = Math.min(2, devicePixelRatio || 1), last = 0, slow = 0, n = 0; const low = Math.min(1, r) * .75; return now => { const d = now - last; last = now; if (d > 0 && d < 250) { n++; if (d > 24) slow++; if (n >= 45) { if (slow > 15 && r > low) r = Math.max(low, r * .8); n = slow = 0; } } return r; }; };
+  /* ปรับความละเอียดตามกำลังเครื่อง: ลองลดทีละขั้นเมื่อภาพช้าต่อเนื่อง ถ้าลดแล้วไม่เร็วขึ้น (เช่น โหมดประหยัดแบตที่ล็อก 30 เฟรม) คืนความคมชัดทันทีและเลิกลด
+     บนจอมือถือไม่ลดต่ำกว่า 1.5 เท่า เส้นบางจะได้ไม่เบลอ */
+  const steady = () => { const dpr = devicePixelRatio || 1, low = dpr >= 1.5 ? 1.5 : dpr * .8; let r = Math.min(2, dpr), last = 0, n = 0, sum = 0, was = 0, old = 0, done = false; return now => { const d = now - last; last = now; if (done || !(d > 0 && d < 250)) return r; if (++n <= 20) return r; sum += d; if (n < 80) return r; const avg = sum / 60; n = sum = 0; if (old) { if (avg > was * .85) { r = old; done = true; return r; } old = 0; } if (avg > 21 && r > low + .01) { was = avg; old = r; r = Math.max(low, r * .85); } return r; }; };
   function play(canvas, o) {   // เล่นเต็มกรอบ ปรับตามขนาดจอเอง
     const g = canvas.getContext('2d'), t0 = performance.now(); document.body.style.background = dress(o).bg; fonts();
     const fit = steady(); const go = now => { const r = fit(now), w = Math.round(canvas.clientWidth * r), h = Math.round(canvas.clientHeight * r); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } draw(g, w, h, Math.max(0, (now - t0) / 1000), o); requestAnimationFrame(go); }; requestAnimationFrame(go);
@@ -969,7 +973,7 @@ Mediabunny was loaded twice. This will likely cause Mediabunny not to work corre
 </script>
 <script>
 {
-  const $ = i => document.getElementById(i), view = $('view'), g = view.getContext('2d'), S = Core.STYLES, KEY = 'wedding-lettering-v1';
+  const $ = i => document.getElementById(i), view = $('view'), g = view.getContext('2d', { alpha: false }), S = Core.STYLES, KEY = 'wedding-lettering-v1';
   const st = { style: 0, play: 'once', names: 'Groom & Bride', date: 'Wedding Day', show: true, ratio: 'fit', ow: 3840, oh: 1080, kind: 'mp4', size: '1080', fps: '60', clear: false, wait: 3, loop: 12, colors: {}, logo: 75, write: 100, tsize: 100, thick: 25, joins: false, side: true, speed: 100, rounds: 2, saved: [], motion: 'letters', sway: false, fav: [], hid: [], tab: 'all', ending: 'frame', site: '', only: true, outs: { all: 'back' } }, DEF = JSON.parse(JSON.stringify(st));
   try { const old = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const k in st) if (typeof old[k] === typeof st[k]) st[k] = old[k]; if (old.logo && !old.write) { st.write = old.logo; st.logo = Math.round(old.logo * .75); } if (st.names === 'ชื่อเจ้าบ่าว & ชื่อเจ้าสาว') st.names = 'Groom & Bride'; if (st.date === 'วันที่จัดงาน') st.date = 'Wedding Day'; if (!S[st.style]) st.style = 0; if (!st.outs || typeof st.outs.all !== 'string') st.outs = { all: 'back' }; for (const k of ['saved', 'fav', 'hid']) if (!Array.isArray(st[k])) st[k] = []; if (!st.colors || Array.isArray(st.colors)) st.colors = {}; } catch {}
   // ---------- ลิงก์ที่พกการตั้งค่าไปด้วย ----------
@@ -993,7 +997,7 @@ Mediabunny was loaded twice. This will likely cause Mediabunny not to work corre
 
   const fast = Core.steady(); let res = Math.min(2, devicePixelRatio || 1);
   function size() {
-    const box = $('stage').getBoundingClientRect(), r = lying() ? { width: box.height, height: box.width } : box, fit = st.ratio === 'fit', bare = document.body.classList.contains('show'), [a, b] = shape(), pw = r.width - (fit || bare ? 0 : 40), ph = r.height - (fit || bare ? 0 : 150), k = Math.min(pw / a, ph / b), w = fit ? r.width : a * k, bar = fit && !bare ? 72 : 0, h = fit ? r.height - bar : b * k, d = res;
+    const box = $('stage').getBoundingClientRect(), r = lying() ? { width: box.height, height: box.width } : box, fit = st.ratio === 'fit', bare = document.body.classList.contains('show'), [a, b] = shape(), pw = r.width - (fit || bare ? 0 : 40), ph = r.height - (fit || bare ? 0 : 150), k = Math.min(pw / a, ph / b), w = fit ? r.width : a * k, bar = fit && !bare ? 72 : 0, h = fit ? r.height - bar : b * k, d = on ? res : Math.max(res, Math.min(3, devicePixelRatio || 1));   // ภาพนิ่งวาดคมเต็มความละเอียดจอ
     view.style.marginBottom = bar + 'px'; view.style.width = w + 'px'; view.style.height = h + 'px'; view.width = Math.max(2, Math.round(w * d)); view.height = Math.max(2, Math.round(h * d)); $('stage').classList.toggle('framed', !fit && !bare); paint();
   }
   const paint = () => Core.draw(g, view.width, view.height, t, opts());
@@ -1001,14 +1005,14 @@ Mediabunny was loaded twice. This will likely cause Mediabunny not to work corre
     if (on && !busy) { t += Math.min(.1, (now - last) / 1000); if (st.play !== 'once') t %= len(); else if (t >= len() && !(st.sway && st.show)) { t = len(); playing(false); } $('seek').value = Math.min(1, t / len()); paint(); const q = fast(now); if (q !== res) { res = q; size(); } }
     last = now; requestAnimationFrame(tick);
   }
-  const playing = v => { on = v; $('icon').setAttribute('d', v ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M7 4l13 8-13 8z'); };
+  const playing = v => { const was = on; on = v; if (was !== v && (devicePixelRatio || 1) > res) size(); $('icon').setAttribute('d', v ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M7 4l13 8-13 8z'); };
   const restart = () => { t = 0; playing(true); };
 
   $('outro').innerHTML = Core.OUTS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
   $('motion').innerHTML = Core.TEXTS.map(([v, n]) => `<option value="${v}">${n}</option>`).join(''); if (!Core.TEXTS.some(q => q[0] === st.motion)) st.motion = 'letters';
   $('picks').innerHTML = S.map((s, i) => `<div class="card"><button class="pick" id="pick-${s.id}" data-i="${i}"><canvas width="320" height="200"></canvas><b>${s.name}</b></button><button class="mark hid" data-hid="${s.id}" aria-label="ซ่อน ${s.name}"><svg viewBox="0 0 24 24"><path d="M3 3l18 18M10 6.2A9 9 0 0 1 12 6c6 0 9 6 9 6a15 15 0 0 1-3 3.6M6.5 7.6A15 15 0 0 0 3 12s3 6 9 6a9 9 0 0 0 4-.9"/></svg></button><button class="mark fav" data-fav="${s.id}" aria-label="ชอบ ${s.name}"><svg viewBox="0 0 24 24"><path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11.2-8.5 11.2z"/></svg></button></div>`).join('');
   const mid = [5.2, 2.7, 4.2, 5.4, 5.75, 3.1, 4.1, 4.9, 5, 2.5, 4.3, 3.7, 3.7, 3, 3.6, 4.6, 3.6, 2.6, 3.9, 4.6, 3.8, 3.4, 2, 3.2, 4.6, 4.3, 3.4, 3.6, 5.6, 4.4, 4.2, 3.4, 4, 5.8, 5.2, 3.6, 2.4, 3, 3.6, 4.4, 3.6, 4.2, 3.2, 3.9, 4.2, 4.4, 2.9, 4.6];
-  const thumbs = () => document.querySelectorAll('.pick canvas').forEach((c, i) => Core.draw(c.getContext('2d'), 320, 200, mid[i], { style: i, play: 'once', show: false, colors: st.colors[S[i].id] || {} }));
+  let round = 0; const thumbs = () => { if (guest) return; const all = [...document.querySelectorAll('.pick canvas')], me = ++round; let i = 0; const some = () => { if (me !== round) return; for (let n = 0; n < 4 && i < all.length; n++, i++) Core.draw(all[i].getContext('2d'), 320, 200, mid[i], { style: i, play: 'once', show: false, colors: st.colors[S[i].id] || {} }); if (i < all.length) setTimeout(some, 8); }; some(); };
   const NOTE = { once: 'เล่นครั้งเดียว แล้วค้างที่ลายอักษรเต็มตัว', cycle: 'เขียน ค้าง จบรอบตามแบบที่เลือก แล้วเริ่มใหม่ รอบต่อกันสนิท', flow: 'เขียนลายอักษร เข้าลูป idle ตามจำนวนรอบ จบรอบตามแบบที่เลือก แล้วเริ่มใหม่', idle: 'ลายอักษรเต็มตัว กล้องเคลื่อนช้า ๆ วนต่อกันสนิท' };
   const still = () => { if (st.play === 'once' && t < Core.settled(opts())) { t = len(); playing(false); $('seek').value = 1; } paint(); };
   // ---------- สี ----------
