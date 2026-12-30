@@ -58,13 +58,16 @@ body.show .hud{display:flex;justify-content:center;gap:10px;position:absolute;le
 .hud button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;padding:0;touch-action:manipulation}.hud svg{width:22px;height:22px;fill:currentColor}
 body.show .tip{display:block;position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;padding:8px 16px;border-radius:20px;background:var(--ink);color:var(--bg);font-size:14px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s}body.show .tip.on{opacity:1}
 @media(orientation:landscape){#hturn{display:none}}
+.real{display:none}body.caged.show .real{display:block;position:absolute;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);min-height:48px;padding:0 22px;border:0;border-radius:24px;background:var(--ink);color:var(--bg);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s;touch-action:manipulation}body.caged.show .real.on{opacity:1;pointer-events:auto}.reel{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+#link,#site{display:block;width:100%;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 12px;font-size:16px;margin-top:4px;text-overflow:ellipsis}.acts button:disabled{opacity:.5}#hfull{display:none}body.guest #hfull{display:grid}body.guest :is(#hprev,#hnext,#hx){display:none}body.guest.touched{cursor:auto}
 body.turned .hud{flex-direction:column;align-items:center;left:calc(14px + env(safe-area-inset-left));right:auto;top:0;bottom:0}body.turned .hud svg{transform:rotate(90deg)}body.turned .tip{bottom:auto;left:0;top:50%;transform:translate(calc(-50% + 34px),-50%) rotate(90deg)}
 </style></head><body>
 <div class="app">
   <main class="stage" id="stage"><canvas id="view" role="img" aria-label="แอนิเมชันลายอักษร"></canvas>
     <div class="bar"><button id="toggle" aria-label="เล่นหรือหยุด"><svg viewBox="0 0 24 24"><path id="icon" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><input id="seek" type="range" min="0" max="1" step="any" value="0" aria-label="ตำแหน่งเวลา"><button id="side" aria-label="ซ่อนหรือแสดงแผงตั้งค่า" aria-controls="panel"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 5h18v14H3zM5 7v10h9V7z"/></svg></button><button id="full" aria-label="แสดงเต็มจอ" title="เต็มจอ (F) ออกด้วย Esc หรือดับเบิลคลิก บนมือถือแตะจอเพื่อแสดงปุ่ม"><svg viewBox="0 0 24 24"><path d="M4 4h7v2H6v5H4zM13 4h7v7h-2V6h-5zM4 13h2v5h5v2H4zM18 13h2v7h-7v-2h5z"/></svg></button></div>
     <p class="tip" id="tip">แตะจอเพื่อแสดงปุ่ม ปัดเพื่อเปลี่ยนแบบ</p>
-    <div class="hud" id="hud" inert><button id="hprev" aria-label="แบบก่อนหน้า"><svg viewBox="0 0 24 24"><path d="M15.5 4.5L17 6l-6 6 6 6-1.500 1.500L8 12z"/></svg></button><button id="hplay" aria-label="เล่นหรือหยุด"><svg viewBox="0 0 24 24"><path id="hicon" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button id="hnext" aria-label="แบบถัดไป"><svg viewBox="0 0 24 24"><path d="M8.500 4.500L7 6l6 6-6 6 1.500 1.500L16 12z"/></svg></button><button id="hturn" aria-label="หมุนภาพ"><svg viewBox="0 0 24 24"><path d="M12 5V1.500L17 6l-5 4.500V7a5.500 5.500 0 1 0 5.500 5.500h2A7.500 7.500 0 1 1 12 5z"/></svg></button><button id="hx" aria-label="ออกจากเต็มจอ"><svg viewBox="0 0 24 24"><path d="M5.400 4L12 10.600 18.600 4 20 5.400 13.400 12 20 18.600 18.600 20 12 13.400 5.400 20 4 18.600 10.600 12 4 5.400z"/></svg></button></div>
+    <button class="real" id="real"></button>
+    <div class="hud" id="hud" inert><button id="hprev" aria-label="แบบก่อนหน้า"><svg viewBox="0 0 24 24"><path d="M15.5 4.5L17 6l-6 6 6 6-1.500 1.500L8 12z"/></svg></button><button id="hplay" aria-label="เล่นหรือหยุด"><svg viewBox="0 0 24 24"><path id="hicon" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button id="hnext" aria-label="แบบถัดไป"><svg viewBox="0 0 24 24"><path d="M8.500 4.500L7 6l6 6-6 6 1.500 1.500L16 12z"/></svg></button><button id="hturn" aria-label="หมุนภาพ"><svg viewBox="0 0 24 24"><path d="M12 5V1.500L17 6l-5 4.500V7a5.500 5.500 0 1 0 5.500 5.500h2A7.500 7.500 0 1 1 12 5z"/></svg></button><button id="hfull" aria-label="เต็มจอ"><svg viewBox="0 0 24 24"><path d="M4 4h7v2H6v5H4zM13 4h7v7h-2V6h-5zM4 13h2v5h5v2H4zM18 13h2v7h-7v-2h5z"/></svg></button><button id="hx" aria-label="ออกจากเต็มจอ"><svg viewBox="0 0 24 24"><path d="M5.400 4L12 10.600 18.600 4 20 5.400 13.400 12 20 18.600 18.600 20 12 13.400 5.400 20 4 18.600 10.600 12 4 5.400z"/></svg></button></div>
   </main>
   <aside class="panel" id="panel">
     <h1>ลายอักษรงานแต่ง</h1>
@@ -86,7 +89,7 @@ body.turned .hud{flex-direction:column;align-items:center;left:calc(14px + env(s
       <label class="check"><input id="joins" type="checkbox">ใช้ตัวเชื่อมของฟอนต์ เช่น an, ar, ah</label>
       <label class="check"><input id="show" type="checkbox">แสดงข้อความในภาพ</label></section>
     <section><h2>การเล่น</h2><div class="seg" id="play"><button data-v="once">เปิดงาน แล้วค้าง</button><button data-v="cycle">เขียนวนซ้ำ</button><button data-v="idle">ลูปจอ idle</button><button data-v="flow">เปิดงาน + idle วนซ้ำ</button></div><p class="hint" id="playhint"></p>
-      <label for="secs" id="secslabel" style="margin:16px 0 0">ค้างนานเท่าไหร่</label><div class="time"><input id="slide" type="range" min="1" max="60" step="0.5" aria-labelledby="secslabel"><input id="secs" type="number" min="1" max="600" step="0.5"><span>วินาที</span></div><div id="roundbox" hidden><label for="rounds" id="rl" style="margin:12px 0 0">ลูป idle กี่รอบก่อนเขียนใหม่</label><div class="time"><input id="rslide" type="range" min="1" max="30" step="1" aria-labelledby="rl"><input id="rounds" type="number" min="1" max="100" step="1"><span>รอบ</span></div></div>
+      <label for="secs" id="secslabel" style="margin:16px 0 0">ค้างนานเท่าไหร่</label><div class="time"><input id="slide" type="range" min="1" max="60" step="0.5" aria-labelledby="secslabel"><input id="secs" type="number" min="1" max="600" step="0.5"><span>วินาที</span></div><div id="outbox" hidden><label style="margin:14px 0 0">พอจบรอบ ก่อนเริ่มเขียนใหม่<select id="outro"></select></label><div class="acts" style="margin:8px 0 0"><button id="outsee">ดูตอนจบรอบ</button><button id="outall">ใช้กับทุกแบบ</button></div></div><div id="roundbox" hidden><label for="rounds" id="rl" style="margin:12px 0 0">ลูป idle กี่รอบก่อนเขียนใหม่</label><div class="time"><input id="rslide" type="range" min="1" max="30" step="1" aria-labelledby="rl"><input id="rounds" type="number" min="1" max="100" step="1"><span>รอบ</span></div></div>
       <div id="speedbox"><label for="speed" id="sl" style="margin:12px 0 0">ความเร็วในการเขียน</label><div class="time"><input id="speed" type="range" min="25" max="300" step="5" aria-labelledby="sl"><output id="sout"></output><button id="sreset" class="mini">100%</button></div></div><p class="hint" id="total"></p></section>
     <section><h2>ขนาดลายอักษร</h2>
       <div id="writebox"><label for="wsize" id="wl" style="margin:0">ตอนเขียน (ใหญ่จนเกินขอบได้)</label><div class="time"><input id="wsize" type="range" min="40" max="250" step="1" aria-labelledby="wl"><output id="wout"></output><button id="wreset" class="mini">100%</button></div></div>
@@ -94,6 +97,11 @@ body.turned .hud{flex-direction:column;align-items:center;left:calc(14px + env(s
     <section><h2>ขนาดภาพ</h2>
       <select id="ratio" aria-label="สัดส่วนภาพ"><option value="fit">ปรับตามหน้าจอ (responsive)</option><option value="16:9">แนวนอน 16:9</option><option value="9:16">แนวตั้ง 9:16</option><option value="1:1">จัตุรัส 1:1</option><option value="4:5">โพสต์ 4:5</option><option value="own">กำหนดเอง (จอ LED)</option></select>
       <div class="two" id="own" hidden style="margin-top:10px"><label>กว้าง (px)<input id="ow" type="number" min="64" max="7680" value="3840"></label><label>สูง (px)<input id="oh" type="number" min="64" max="4320" value="1080"></label></div></section>
+    <section><h2>แชร์ลิงก์</h2><p class="hint" style="margin:0 0 12px">คนที่เปิดลิงก์จะเห็นแบบ สี ข้อความ และการเล่นตามที่ตั้งไว้ตอนนี้</p>
+      <div id="sitebox"><label for="site">ที่อยู่ GitHub Pages ของคุณ</label><input id="site" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="ชื่อบัญชี.github.io/ชื่อโปรเจกต์"></div>
+      <label class="check"><input id="only" type="checkbox">ผู้รับเห็นแต่ภาพ แก้ไขไม่ได้</label>
+      <input id="link" type="text" readonly aria-label="ลิงก์สำหรับแชร์" placeholder="ใส่ที่อยู่เว็บก่อน แล้วลิงก์จะขึ้นตรงนี้">
+      <div class="acts"><button id="copy">คัดลอกลิงก์</button><button id="send">แชร์</button></div><p class="hint" id="linkmsg" role="status"></p></section>
     <section><h2>Export</h2>
       <label>ชนิดไฟล์<select id="kind"><option value="mp4">วิดีโอ MP4</option><option value="webm">วิดีโอพื้นใส WebM</option><option value="html">HTML เฉพาะแบบนี้ (เล่นเต็มจอ)</option><option value="svg">ภาพนิ่งเวกเตอร์ SVG</option><option value="png">ภาพนิ่ง PNG</option></select></label>
       <div class="two" id="vid"><label>ความละเอียด<select id="size"><option value="1080">Full HD</option><option value="1440">2K</option><option value="2160">4K</option></select></label><label id="fpsbox">เฟรมต่อวินาที<select id="fps"><option>60</option><option>30</option></select></label></div>
@@ -441,11 +449,13 @@ const Core = (() => {
       cam: t => ({ roll: K(t, [[0, 96], [3.6, 26], [7.4, 0]]), zoom: K(t, [[0, 3.2], [3.2, 1.8], [7.5, 1]]), x: K(t, [[0, -60], [5.6, 0]]), y: K(t, [[0, -200], [2.7, 120], [6.4, 0]]), k: write(t, .9), clock: t }),
       idle: p => ({ lit: .5 - .5 * Math.cos(TAU * p), roll: 3 * wave(p) }) }
   ];
-  const BACK = 2.6, REST = .5, waitOf = o => Math.max(1, o.wait ?? 3), loopOf = o => o.loop || 12;
+  // ตอนจบของแต่ละรอบ ก่อนเริ่มเขียนใหม่: [รหัส, ชื่อ, กี่วินาที, พักก่อนเริ่มใหม่]
+  const OUTS = [['back', 'วาดย้อนกลับ (แบบเดิม)', 2.6, .5], ['fade', 'ค่อย ๆ จางเข้ารอบใหม่', 1.8, .1], ['erase', 'เส้นลบหายทีละเส้น', 2.4, .2], ['scatter', 'เส้นลอยแยกแล้วจางหาย', 2.3, .2], ['shrink', 'หมุนย่อหายไปตรงกลาง', 1.8, .2], ['drop', 'หุบเป็นหยดน้ำ', 1.9, .2], ['sweep', 'แถบสีกวาดเปลี่ยนฉาก', 1.7, .1], ['hush', 'สีพื้นคลุมแล้วเปิดฉากใหม่', 2.2, .1], ['cut', 'ตัดขึ้นรอบใหม่ทันที', 0, 0]];
+  const outOf = o => OUTS.find(q => q[0] === o.outro) || OUTS[0], BACK = 2.6, waitOf = o => Math.max(1, o.wait ?? 3), loopOf = o => o.loop || 12;
   // แบบที่ i กับสีที่ผู้ใช้เลือกเอง
   const dress = o => { const s = { ...STYLES[o.style], ...(o.colors || {}) }; s.text ||= s.ink; return s; };
   const speedOf = o => o.speed || 1, holdOf = o => STYLES[o.style].hold / speedOf(o), idleOf = o => loopOf(o) * Math.max(1, Math.round(o.rounds || 1));   // เวลาเขียนจนเสร็จ และเวลาที่อยู่ในลูป idle
-  const lengthOf = o => o.play === 'idle' ? loopOf(o) : o.play === 'once' ? holdOf(o) + waitOf(o) : holdOf(o) + (o.play === 'flow' ? idleOf(o) : waitOf(o)) + BACK + REST;
+  const lengthOf = o => o.play === 'idle' ? loopOf(o) : o.play === 'once' ? holdOf(o) + waitOf(o) : holdOf(o) + (o.play === 'flow' ? idleOf(o) : waitOf(o)) + outOf(o)[2] + outOf(o)[3];
   // เลื่อนจากมุมตรงเข้าหากล้องของลูป idle แล้วกลับมามุมตรง w: 0 ถึง 1
   const ease = (c, w, end) => { const r = {}; for (const k in c) { if (Array.isArray(c[k])) { r[k] = end[k] ?? c[k]; continue; } if (k === 'ph' || k === 'reach' || k === 'turn' || k === 'sway' || k === 'whirl' || k === 'run') { r[k] = c[k]; continue; } const at = typeof end[k] === 'number' ? end[k] : k === 'zoom' || k === 'off' || k === 'fuse' || k === 'rise' || k === 'long' || k === 'solid' ? 1 : 0; r[k] = at + (c[k] - at) * w; } return r; };
 
@@ -515,7 +525,7 @@ const Core = (() => {
   const inOf = o => holdOf(o) - 1.1 / Math.max(1, speedOf(o)), TALK = 1.9, LINK = .66, linkOf = o => o.joins && o.motion !== 'none' && [o.names, o.date].some(v => v && [...v].some((q, i, a) => i && PAIR.test(a[i - 1] + q))), talkOf = o => linkOf(o) ? Math.min(TALK / LINK, holdOf(o) - inOf(o) + (o.play === 'flow' ? idleOf(o) : waitOf(o)) - .1) : TALK, settled = o => inOf(o) + talkOf(o);   // ข้อความเริ่มเข้า และเข้าที่ครบ
   // ---------- หนึ่งเฟรม ----------
   /* o: {style, play: once | cycle | idle | flow (เขียน แล้วเข้าลูป idle แล้วเริ่มใหม่), names, date, show, clear, wait: วินาทีที่ค้าง, loop: วินาทีต่อรอบของลูป idle, rounds: จำนวนรอบ idle ใน flow, speed: ความเร็วเขียน 1 คือปกติ, size: ขนาดตอนจบ, writeSize: ขนาดตอนเขียน, textSize: ขนาดข้อความ (1 คือปกติ), motion: การเคลื่อนไหวของข้อความ, sway: ข้อความไหวตอนค้าง, thick: เสริมความหนาเส้นข้อความ 0 ถึง 1, joins: ตัวเชื่อมของฟอนต์, ending: ตอนจบของดอกดาว, colors: {bg, ink, extra, text}} */
-  function draw(g, W, H, t, o) {
+  function frame(g, W, H, t, o, over) {   // over: วาดลายอักษรแบบเรียบด้วยฟังก์ชันอื่นแทน ใช้ตอนจบรอบ
     const s = dress(o), full = [1, 1, 1, 1, 1, 1]; let c, sway = [0, 0], words = 1, home = 1;   // home: 0 ช่วงเขียนระยะใกล้ ถึง 1 กล้องกลับมาเต็มตัวแล้ว
     if (o.play === 'idle') sway = [1, 2 * (t % loopOf(o)) / loopOf(o)];
     if (o.play === 'idle') c = { k: full, open: 1, gap: 0, far: 0, wide: 1, level: 1, swell: 0, rip: 0, ph: 0, off: 1, turn: 0, come: full, age: full, fat: 1, net: 0, cut: 1, clock: 99, ray: 0, fly: 1, fan: 0, melt: 1, spread: 0, amp: 0, sway: 0, near1: 1, petal: 1, dim: 0, ring: 470, whirl: 0, core: [0, 0, 0, 0, 0, 0], glow: 0, run: 0, cloth: 0, ringed: 0, spin: 0, level: 0, nest: 0, apart: 0, fat2: 0, bend: 0, wing: 0, wob: 0, tone: 0, fuse: 1, box: 0, fold: 0, rise: 1, long: 1, lit: 0, fanned: 0, solid: 1, ...s.idle((t % loopOf(o)) / loopOf(o), o) };
@@ -528,6 +538,7 @@ const Core = (() => {
       if (o.play === 'flow' && now > H1 && now < H1 + stay) { const v = now - H1, soft = Math.min(3, stay / 3), a = clamp(Math.min(v, stay - v) / soft); c = { ...c, ...ease(s.idle((v % loopOf(o)) / loopOf(o), o), a * a * (3 - 2 * a), c), open: 1 }; }
     }
     const { said, u: end, near, b, ox, oy, y } = place(W, H, o), u = near * (end / near) ** home, P = lens(c, u, ox, oy);
+    if (over) { words = over.words; }
     const tones = s.depth && [.3, .39, .49, .58, .68, .78, .89, 1].map(k => mix(s.bg, s.extra, k));
     g.save(); g.lineJoin = 'round';
     const paint = (bg, a, b) => {
@@ -667,7 +678,8 @@ const Core = (() => {
       const far = n => s.two ? (n < 3 ? -330 : 420) * c.gap : 0;
       for (const n of s.two ? [3, 4, 5, 0, 1, 2] : [0, 1, 2, 3, 4, 5]) ink(g, P, n, c.k[n], far(n), s.two && n > 2 ? b : a, c.k[1 - n]);
     };
-    if (s.kind === 'panels' && c.cut < 1 && !o.clear) {   // เส้นแบ่งเลื่อนเข้ามุม จนช่องล่างขวากลายเป็นทั้งภาพ
+    if (over) { if (!o.clear) { g.fillStyle = s.bg; g.fillRect(0, 0, W, H); } over.paint(g, lens, u, ox, oy, s); }
+    else if (s.kind === 'panels' && c.cut < 1 && !o.clear) {   // เส้นแบ่งเลื่อนเข้ามุม จนช่องล่างขวากลายเป็นทั้งภาพ
       const X = W * .5 * (1 - c.cut), Y = H * .5 * (1 - c.cut), t = c.clock, q = pen(t, .9), cell = (x, y, w, h, bg, col, L) => { if (w < .5 || h < .5) return; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = bg; g.fillRect(x, y, w, h); for (let n = 0; n < 6; n++) ink(g, L, n, c.k[n], 0, col, c.k[1 - n]); g.restore(); }, un = near * .8, at = (m, x, y, w, h) => lens(m, un, x + w / 2, y + h / 2);
       cell(0, 0, X, Y, s.bg, s.ink, at({ x: q[0], y: q[1], zoom: 2.3 }, 0, 0, X, Y));
       cell(X, 0, W - X, Y, s.ink, s.bg, at({ pitch: -62, roll: -24 + t * 5, zoom: 1.25, y: 40 }, X, 0, W - X, Y));
@@ -722,9 +734,33 @@ const Core = (() => {
       if (o.names) { const z = fit(o.names, b, W * .86); say(g, o.names, ox, y, z, w1, kind, still, o); }
       if (o.date) { const z = fit(o.date, b * .6, W * .8); say(g, o.date, ox, y + (o.names ? b * 1.18 : 0), z, w2, kind, still, o); }
     };
-    if (said && words > 0 && s.kind === 'rose' && c.ring > 480 && c.ring < 2800 && !o.clear) { const v = sine(0, .5, words), q = y - b * 2.1, rgb = hex(s.bg).join(','), f = g.createLinearGradient(0, q, 0, y - b * .7); f.addColorStop(0, `rgba(${rgb},0)`); f.addColorStop(1, `rgba(${rgb},${.94 * v})`); g.fillStyle = f; g.fillRect(0, q, W, H - q); }   // กลีบด้านล่างจางลงให้อ่านชื่อชัด
+    if (said && !over && words > 0 && s.kind === 'rose' && c.ring > 480 && c.ring < 2800 && !o.clear) { const v = sine(0, .5, words), q = y - b * 2.1, rgb = hex(s.bg).join(','), f = g.createLinearGradient(0, q, 0, y - b * .7); f.addColorStop(0, `rgba(${rgb},0)`); f.addColorStop(1, `rgba(${rgb},${.94 * v})`); g.fillStyle = f; g.fillRect(0, q, W, H - q); }   // กลีบด้านล่างจางลงให้อ่านชื่อชัด
     if (said && words > 0) { label(s.text); if (half) { g.save(); g.globalAlpha = 1; half(); g.clip(); g.fillStyle = s.ink; g.fillRect(0, y - b * 1.4, W, H); label(s.bg); g.restore(); } }
     g.restore();
+  }
+  // ภาพพักสำหรับช่วงเปลี่ยนรอบ วาดครั้งเดียวแล้วใช้ซ้ำจนจบช่วง
+  const pads = []; function pad(i, W, H, key, fill) { const p = pads[i] ??= { c: document.createElement('canvas'), key: '' }; if (p.key !== key) { if (p.c.width !== W || p.c.height !== H) { p.c.width = W; p.c.height = H; } const g = p.c.getContext('2d'); g.clearRect(0, 0, W, H); fill(g); p.key = key; } return p.c; }
+  function draw(g, W, H, t, o) {
+    const [how, , long, rest] = outOf(o); if (how === 'back' || o.play !== 'cycle' && o.play !== 'flow') return frame(g, W, H, t, o);
+    const all = lengthOf(o), v = t % all - (all - long - rest); if (v <= 0) return frame(g, W, H, t, o);
+    const lone = { ...o, play: 'once', sway: false }, open = q => frame(q, W, H, 0, lone), close = q => frame(q, W, H, 9999, lone), q = long ? clamp(v / long) : 1; if (q >= 1) return open(g);
+    const s = dress(o), key = [W, H, Math.floor(t / all), JSON.stringify(o)].join(), A = () => pad(0, W, H, key + cuts.size, close), B = () => pad(1, W, H, key, open), e = q * q * (3 - 2 * q), base = g.globalAlpha, D = Math.hypot(W, H), { ox, oy, u } = place(W, H, o);
+    const over = (img, k) => { if (k <= 0) return; g.globalAlpha = base * clamp(k); g.drawImage(img, 0, 0); g.globalAlpha = base; }, only = (img, path) => { g.save(); g.beginPath(); path(); g.clip(); g.clearRect(0, 0, W, H); g.drawImage(img, 0, 0); g.restore(); };
+    const col = n => s.two && n > 2 ? s.extra : s.ink, star = s.kind === 'rose', plainly = (words, paint) => { frame(g, W, H, 9999, lone, { words, paint }); if (star) over(A(), 1 - sine(0, .3, q)); };
+    if (how === 'fade') { if (o.clear) { over(A(), 1 - e); over(B(), e); } else { g.drawImage(A(), 0, 0); over(B(), e); } }
+    else if (how === 'erase') {
+      const k = write((1 - q / .86) * 6.02); plainly(1 - clamp(q * 2.4), (g, lens, u, ox, oy) => { const P = lens({}, u, ox, oy); for (let n = 0; n < 6; n++) ink(g, P, n, k[n], 0, col(n), k[1 - n]); }); over(B(), sine(.74, 1, q)); }
+    else if (how === 'scatter') {
+      const base2 = g.globalAlpha; plainly(1 - clamp(q * 2.4), (g, lens, u, ox, oy) => { const P = lens({}, u, ox, oy); [[0, 1], [2], [3], [4], [5]].forEach((ns, i) => { const w = sine(i * .05, .72 + i * .06, q), d = [[-210, -150, -34], [40, -330, 120], [300, -170, 48], [330, 60, -40], [120, 260, 30]][i], m = PARTS[ns[ns.length - 1]].mid, an = d[2] * w * rad, z = 1 + .25 * w, co = Math.cos(an) * z, si = Math.sin(an) * z, a = 1 - sine(.3, 1, w); if (a <= 0) return; g.globalAlpha = base2 * a; g.fillStyle = col(ns[0]); const Q = (x, y) => { x -= m[0]; y -= m[1]; return P(m[0] + d[0] * w + x * co - y * si, m[1] + d[1] * w + x * si + y * co); }; ns.length > 1 ? (body(g, 0, Q, 0), g.fill()) : ink(g, Q, ns[0], 1, 0, col(ns[0])); }); g.globalAlpha = base2; }); over(B(), sine(.66, 1, q)); }
+    else if (how === 'shrink') {
+      const w = q * q * (2.2 * q - 1.2), z = Math.max(0, 1 - w); plainly(1 - clamp(q * 3), (g, lens, u, ox, oy) => { if (z < .004) return; const P = lens({ zoom: z, roll: 110 * q * q }, u, ox, oy + (H / 2 - oy) * e); for (let n = 0; n < 6; n++) ink(g, P, n, 1, 0, col(n)); }); over(B(), sine(.72, 1, q)); }
+    else if (how === 'drop') {
+      const path = (R, y) => { g.moveTo(ox, y - R * 1.55); g.bezierCurveTo(ox + R * .12, y - R * .95, ox + R, y - R * .62, ox + R, y); g.arc(ox, y, R, 0, Math.PI); g.bezierCurveTo(ox - R, y - R * .62, ox - R * .12, y - R * .95, ox, y - R * 1.55); g.closePath(); }, R = D * 1.25 * (1 - sine(0, 1, q)) ** 1.6, y = oy + R * .12 + (H / 2 - oy) * e; g.drawImage(B(), 0, 0);
+      if (!o.clear) { g.fillStyle = s.extra || s.ink; g.beginPath(); path(R * 1.05 + Math.min(W, H) * .02 * clamp(R / u / 200), y); g.fill(); } if (R > .5) only(A(), () => path(R, y)); }
+    else if (how === 'sweep') {   // กวาดจากขวาไปซ้ายตามทิศการเขียน
+      const an = 14 * rad, nx = Math.cos(an), ny = Math.sin(an), half = (nx * W + ny * H) / 2, band = Math.min(W, H) * .34, x0 = half - (half * 2 + band) * e, slab = (a, b) => [[a, -D], [b, -D], [b, D], [a, D]].forEach(([x, y], i) => { const X = W / 2 + x * nx - y * ny, Y = H / 2 + x * ny + y * nx; i ? g.lineTo(X, Y) : g.moveTo(X, Y); });
+      g.drawImage(A(), 0, 0); only(B(), () => slab(x0 + band - 1, D * 2)); if (o.clear) { g.save(); g.beginPath(); slab(x0, x0 + band); g.clip(); g.clearRect(0, 0, W, H); g.restore(); } else { g.fillStyle = s.ink; g.beginPath(); slab(x0, x0 + band * (s.extra ? .62 : 1)); g.fill(); if (s.extra) { g.fillStyle = s.extra; g.beginPath(); slab(x0 + band * .62 - .5, x0 + band); g.fill(); } } }
+    else { const m = q < .5; if (o.clear) over(m ? A() : B(), m ? 1 - sine(0, .46, q) : sine(.54, 1, q)); else { g.drawImage(m ? A() : B(), 0, 0); g.globalAlpha = base * (m ? sine(0, .46, q) : 1 - sine(.54, 1, q)); g.fillStyle = s.bg; g.fillRect(0, 0, W, H); g.globalAlpha = base; } }
   }
   function svg(o, W, H) {   // ภาพนิ่งเวกเตอร์ของโลโก้เต็มตัว
     const s = dress(o), { said, u, b, ox, oy, y } = place(W, H, o), esc = v => v.replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -738,7 +774,7 @@ const Core = (() => {
     const g = canvas.getContext('2d'), t0 = performance.now(); document.body.style.background = dress(o).bg; fonts();
     const fit = steady(); const go = now => { const r = fit(now), w = Math.round(canvas.clientWidth * r), h = Math.round(canvas.clientHeight * r); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } draw(g, w, h, Math.max(0, (now - t0) / 1000), o); requestAnimationFrame(go); }; requestAnimationFrame(go);
   }
-  return { STYLES, place, dress, draw, svg, lengthOf, holdOf, settled, inOf, TEXTS, fonts, steady, play };
+  return { STYLES, place, dress, draw, svg, lengthOf, holdOf, settled, inOf, TEXTS, OUTS, fonts, steady, play };
 })();
 
 </script>
@@ -934,11 +970,24 @@ Mediabunny was loaded twice. This will likely cause Mediabunny not to work corre
 <script>
 {
   const $ = i => document.getElementById(i), view = $('view'), g = view.getContext('2d'), S = Core.STYLES, KEY = 'wedding-lettering-v1';
-  const st = { style: 0, play: 'once', names: 'Groom & Bride', date: 'Wedding Day', show: true, ratio: 'fit', ow: 3840, oh: 1080, kind: 'mp4', size: '1080', fps: '60', clear: false, wait: 3, loop: 12, colors: {}, logo: 75, write: 100, tsize: 100, thick: 25, joins: false, side: true, speed: 100, rounds: 2, saved: [], motion: 'letters', sway: false, fav: [], hid: [], tab: 'all', ending: 'frame' };
-  try { const old = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const k in st) if (typeof old[k] === typeof st[k]) st[k] = old[k]; if (old.logo && !old.write) { st.write = old.logo; st.logo = Math.round(old.logo * .75); } if (st.names === 'ชื่อเจ้าบ่าว & ชื่อเจ้าสาว') st.names = 'Groom & Bride'; if (st.date === 'วันที่จัดงาน') st.date = 'Wedding Day'; if (!S[st.style]) st.style = 0; for (const k of ['saved', 'fav', 'hid']) if (!Array.isArray(st[k])) st[k] = []; if (!st.colors || Array.isArray(st.colors)) st.colors = {}; } catch {}
-  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+  const st = { style: 0, play: 'once', names: 'Groom & Bride', date: 'Wedding Day', show: true, ratio: 'fit', ow: 3840, oh: 1080, kind: 'mp4', size: '1080', fps: '60', clear: false, wait: 3, loop: 12, colors: {}, logo: 75, write: 100, tsize: 100, thick: 25, joins: false, side: true, speed: 100, rounds: 2, saved: [], motion: 'letters', sway: false, fav: [], hid: [], tab: 'all', ending: 'frame', site: '', only: true, outs: { all: 'back' } }, DEF = JSON.parse(JSON.stringify(st));
+  try { const old = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const k in st) if (typeof old[k] === typeof st[k]) st[k] = old[k]; if (old.logo && !old.write) { st.write = old.logo; st.logo = Math.round(old.logo * .75); } if (st.names === 'ชื่อเจ้าบ่าว & ชื่อเจ้าสาว') st.names = 'Groom & Bride'; if (st.date === 'วันที่จัดงาน') st.date = 'Wedding Day'; if (!S[st.style]) st.style = 0; if (!st.outs || typeof st.outs.all !== 'string') st.outs = { all: 'back' }; for (const k of ['saved', 'fav', 'hid']) if (!Array.isArray(st[k])) st[k] = []; if (!st.colors || Array.isArray(st.colors)) st.colors = {}; } catch {}
+  // ---------- ลิงก์ที่พกการตั้งค่าไปด้วย ----------
+  // เก็บเฉพาะค่าที่ต่างจากค่าเริ่มต้นไว้หลัง # จึงไม่ถูกส่งไปที่เซิร์ฟเวอร์ ใช้ชื่อแบบแทนเลขลำดับ ลิงก์เก่าจะไม่เพี้ยนเมื่อเพิ่มแบบใหม่
+  const SEND = { names: 120, date: 120, play: ['once', 'cycle', 'idle', 'flow'], show: 0, ratio: ['fit', '16:9', '9:16', '1:1', '4:5', 'own'], ow: [64, 16384], oh: [64, 16384], wait: [1, 600], loop: [4, 600], rounds: [1, 100], speed: [25, 300], logo: [20, 150], write: [40, 250], tsize: [50, 200], thick: [0, 100], joins: 0, sway: 0, motion: Core.TEXTS.map(q => q[0]), ending: ['frame', 'whole', 'fly', 'erase'] }, TONES = ['bg', 'ink', 'extra', 'text'];
+  const outro = () => st.outs[S[st.style].id] || st.outs.all;
+  const pack = edit => { const d = { s: S[st.style].id }; for (const k in SEND) if (st[k] !== DEF[k]) d[k] = st[k]; const c = st.colors[d.s]; if (c && Object.keys(c).length) d.c = c; if (outro() !== 'back') d.o = outro(); if (edit) d.e = 1; let b = ''; new TextEncoder().encode(JSON.stringify(d)).forEach(v => b += String.fromCharCode(v)); return '#v1.' + btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') + '.w'; };
+  const unpack = h => { try { const m = /^#v1\.([\w-]+)/.exec(h); if (!m) return null; const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), v => v.charCodeAt(0)))), i = S.findIndex(q => q.id === d.s); if (i < 0) return null; const out = { style: i, colors: {}, outs: { all: Core.OUTS.some(q => q[0] === d.o) ? d.o : 'back' } };
+    for (const k in SEND) { const v = d[k], w = SEND[k]; out[k] = DEF[k]; if (typeof v !== typeof DEF[k]) continue; if (typeof v === 'string') { if (typeof w === 'number') out[k] = v.slice(0, w); else if (w.includes(v)) out[k] = v; } else if (typeof v === 'number') { if (isFinite(v)) out[k] = Math.max(w[0], Math.min(w[1], v)); } else out[k] = v; }
+    const c = {}; if (d.c) for (const k of TONES) if (/^#[0-9a-f]{6}$/i.test(d.c[k])) c[k] = d.c[k]; if (Object.keys(c).length) out.colors[d.s] = c; return { out, edit: !!d.e }; } catch { return null; } };
+  const got = unpack(location.hash), guest = !!got && !got.edit; if (got) Object.assign(st, got.out);
+  // เปิดจากลิงก์: ไม่แตะค่าที่ผู้เปิดเคยตั้งไว้ในเครื่อง ถ้าเป็นลิงก์แก้ไขได้ เก็บการแก้ไว้ในลิงก์บนแถบที่อยู่แทน
+  const keep = () => { if (guest) return; try { if (got) history.replaceState(null, '', pack(true)); else localStorage.setItem(KEY, JSON.stringify(st)); } catch {} link(); };
+  const web = /^https?:$/.test(location.protocol) && !(window.claude && window.claude.use) && !/claude/.test(location.hostname);
+  const home = () => { if (web) return location.origin + location.pathname; let v = st.site.trim(); if (!v) return ''; if (!/^https?:\/\//i.test(v)) v = 'https://' + v; try { const q = new URL(v); return q.hostname.includes('.') ? q.origin + q.pathname.replace(/([^/])$/, (m, a) => /\.html?$/i.test(q.pathname) ? a : a + '/') : ''; } catch { return ''; } };
+  const link = () => { const u = home(); $('link').value = u ? u + pack(!st.only) : ''; $('copy').disabled = $('send').disabled = !u; return $('link').value; };
   let t = 0, last = 0, on = !matchMedia('(prefers-reduced-motion:reduce)').matches, busy = false;
-  const opts = (x = {}) => ({ style: st.style, play: st.play, names: st.names.trim(), date: st.date.trim(), show: st.show, wait: st.wait, loop: st.loop, rounds: st.rounds, speed: st.speed / 100, ending: st.ending, motion: st.motion, sway: st.sway, size: st.logo / 100, writeSize: st.write / 100, textSize: st.tsize / 100, thick: st.thick / 100, joins: st.joins, colors: st.colors[S[st.style].id] || {}, ...x }), len = () => Core.lengthOf(opts());
+  const opts = (x = {}) => ({ style: st.style, play: st.play, names: st.names.trim(), date: st.date.trim(), show: st.show, wait: st.wait, loop: st.loop, rounds: st.rounds, speed: st.speed / 100, ending: st.ending, outro: outro(), motion: st.motion, sway: st.sway, size: st.logo / 100, writeSize: st.write / 100, textSize: st.tsize / 100, thick: st.thick / 100, joins: st.joins, colors: st.colors[S[st.style].id] || {}, ...x }), len = () => Core.lengthOf(opts());
   let turned = false; const lying = () => turned && document.body.classList.contains('show');   // เต็มจอแบบหมุนภาพ 90 องศา
   const shape = () => { if (st.ratio === 'fit') { const r = $('stage').getBoundingClientRect(); return lying() ? [r.height, r.width] : [r.width, r.height]; } if (st.ratio === 'own') return [Math.max(64, +st.ow || 1920), Math.max(64, +st.oh || 1080)]; return st.ratio.split(':').map(Number); };
 
@@ -955,11 +1004,12 @@ Mediabunny was loaded twice. This will likely cause Mediabunny not to work corre
   const playing = v => { on = v; $('icon').setAttribute('d', v ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M7 4l13 8-13 8z'); };
   const restart = () => { t = 0; playing(true); };
 
+  $('outro').innerHTML = Core.OUTS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
   $('motion').innerHTML = Core.TEXTS.map(([v, n]) => `<option value="${v}">${n}</option>`).join(''); if (!Core.TEXTS.some(q => q[0] === st.motion)) st.motion = 'letters';
   $('picks').innerHTML = S.map((s, i) => `<div class="card"><button class="pick" id="pick-${s.id}" data-i="${i}"><canvas width="320" height="200"></canvas><b>${s.name}</b></button><button class="mark hid" data-hid="${s.id}" aria-label="ซ่อน ${s.name}"><svg viewBox="0 0 24 24"><path d="M3 3l18 18M10 6.2A9 9 0 0 1 12 6c6 0 9 6 9 6a15 15 0 0 1-3 3.6M6.5 7.6A15 15 0 0 0 3 12s3 6 9 6a9 9 0 0 0 4-.9"/></svg></button><button class="mark fav" data-fav="${s.id}" aria-label="ชอบ ${s.name}"><svg viewBox="0 0 24 24"><path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11.2-8.5 11.2z"/></svg></button></div>`).join('');
   const mid = [5.2, 2.7, 4.2, 5.4, 5.75, 3.1, 4.1, 4.9, 5, 2.5, 4.3, 3.7, 3.7, 3, 3.6, 4.6, 3.6, 2.6, 3.9, 4.6, 3.8, 3.4, 2, 3.2, 4.6, 4.3, 3.4, 3.6, 5.6, 4.4, 4.2, 3.4, 4, 5.8, 5.2, 3.6, 2.4, 3, 3.6, 4.4, 3.6, 4.2, 3.2, 3.9, 4.2, 4.4, 2.9, 4.6];
   const thumbs = () => document.querySelectorAll('.pick canvas').forEach((c, i) => Core.draw(c.getContext('2d'), 320, 200, mid[i], { style: i, play: 'once', show: false, colors: st.colors[S[i].id] || {} }));
-  const NOTE = { once: 'เล่นครั้งเดียว แล้วค้างที่ลายอักษรเต็มตัว', cycle: 'เขียน ค้าง ลบย้อนกลับ แล้วเริ่มใหม่ รอบต่อกันสนิท', flow: 'เขียนลายอักษร เข้าลูป idle ตามจำนวนรอบ ลบย้อนกลับ แล้วเริ่มใหม่ต่อกันสนิท', idle: 'ลายอักษรเต็มตัว กล้องเคลื่อนช้า ๆ วนต่อกันสนิท' };
+  const NOTE = { once: 'เล่นครั้งเดียว แล้วค้างที่ลายอักษรเต็มตัว', cycle: 'เขียน ค้าง จบรอบตามแบบที่เลือก แล้วเริ่มใหม่ รอบต่อกันสนิท', flow: 'เขียนลายอักษร เข้าลูป idle ตามจำนวนรอบ จบรอบตามแบบที่เลือก แล้วเริ่มใหม่', idle: 'ลายอักษรเต็มตัว กล้องเคลื่อนช้า ๆ วนต่อกันสนิท' };
   const still = () => { if (st.play === 'once' && t < Core.settled(opts())) { t = len(); playing(false); $('seek').value = 1; } paint(); };
   // ---------- สี ----------
   const HEX = /^#[0-9a-f]{6}$/i, lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0), contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
@@ -991,7 +1041,7 @@ Mediabunny was loaded twice. This will likely cause Mediabunny not to work corre
     for (const [k] of DYES) { const v = s[k] || s.ink; $('c-' + k).value = v; if (document.activeElement !== $('h-' + k)) $('h-' + k).value = v; } $('dye-extra').hidden = !s.extra; $('dye-extra').firstChild.textContent = s.part || '';
     $('warn').textContent = contrast(s.ink, s.bg) < 3 ? 'สีตัวอักษรใกล้กับพื้นหลังมาก คนนั่งไกลอาจมองไม่ชัด' : st.show && contrast(s.text, s.bg) < 4.5 ? 'สีชื่อและวันที่อ่อนไปเมื่อเทียบกับพื้นหลัง อาจอ่านยาก' : '';
     const idle = st.play === 'idle' || st.play === 'flow', v = idle ? st.loop : st.wait; $('secslabel').textContent = idle ? 'ลูป idle หนึ่งรอบนานเท่าไหร่' : 'ค้างนานเท่าไหร่'; $('slide').min = $('secs').min = idle ? 4 : 1; if (document.activeElement !== $('secs')) $('secs').value = v; $('slide').value = v;
-    $('roundbox').hidden = st.play !== 'flow'; $('rslide').value = st.rounds; if (document.activeElement !== $('rounds')) $('rounds').value = st.rounds; $('speedbox').hidden = st.play === 'idle'; $('speed').value = st.speed; $('sout').textContent = st.speed + '%';
+    $('outbox').hidden = st.play !== 'cycle' && st.play !== 'flow'; $('outro').value = outro(); $('outall').disabled = Object.keys(st.outs).length < 2 && st.outs.all === outro(); $('roundbox').hidden = st.play !== 'flow'; $('rslide').value = st.rounds; if (document.activeElement !== $('rounds')) $('rounds').value = st.rounds; $('speedbox').hidden = st.play === 'idle'; $('speed').value = st.speed; $('sout').textContent = st.speed + '%';
     $('total').textContent = (st.play === 'once' ? 'บนจอจะค้างต่อไปเรื่อย ๆ เวลานี้ใช้กับไฟล์วิดีโอ ' : '') + 'ความยาววิดีโอรวม ' + +len().toFixed(1) + ' วินาที' + (st.play === 'idle' ? '' : ' (เขียน ' + +Core.holdOf(opts()).toFixed(1) + ' วินาที)');
     { const l = listed(), id = S[st.style].id, n = { all: S.length - st.hid.length, fav: st.fav.length, hid: st.hid.length }, t = { all: 'ทั้งหมด', fav: 'ที่ชอบ', hid: 'ที่ซ่อน' };
       document.querySelectorAll('#tabs button').forEach(b => { b.textContent = t[b.dataset.v] + ' ' + n[b.dataset.v]; b.setAttribute('aria-pressed', b.dataset.v === st.tab); });
@@ -1011,10 +1061,12 @@ Mediabunny was loaded twice. This will likely cause Mediabunny not to work corre
   const listed = () => S.map((s, i) => i).filter(i => { const id = S[i].id, h = st.hid.includes(id); return st.tab === 'hid' ? h : st.tab === 'fav' ? st.fav.includes(id) && !h : !h; });
   const go = i => { st.style = i; sync(); restart(); };
   const flip = (k, id) => { const other = k === 'fav' ? 'hid' : 'fav', had = st[k].includes(id), at = listed().findIndex(i => S[i].id === id); st[k] = had ? st[k].filter(v => v !== id) : [...st[k], id]; if (!had) st[other] = st[other].filter(v => v !== id); const left = listed(); if (S[st.style].id === id && !left.includes(st.style) && left.length) go(left[Math.min(Math.max(0, at), left.length - 1)]); else sync(); };
-  const step = d => { const l = listed(); if (!l.length) return; const at = l.indexOf(st.style); go(l[at < 0 ? 0 : (at + d + l.length) % l.length]); };
+  const step = d => { if (busy || guest) return; const l = listed(); if (!l.length) return; const at = l.indexOf(st.style); go(l[at < 0 ? 0 : (at + d + l.length) % l.length]); };
   $('picks').onclick = e => { const m = e.target.closest('.mark'), b = e.target.closest('.pick'); if (m) flip(m.dataset.fav ? 'fav' : 'hid', m.dataset.fav || m.dataset.hid); else if (b) go(+b.dataset.i); };
   $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.tab = b.dataset.v; const l = listed(); if (l.length && !l.includes(st.style)) go(l[0]); else sync(); };
   $('like').onclick = () => flip('fav', S[st.style].id); $('hide').onclick = () => flip('hid', S[st.style].id);
+  const showOut = () => { t = Math.max(0, len() - (Core.OUTS.find(q => q[0] === outro()) || [0, 0, 0, 0]).slice(2).reduce((a, b) => a + b) - .7); playing(true); };
+  $('outro').onchange = e => { st.outs = { ...st.outs, [S[st.style].id]: e.target.value }; sync(); showOut(); }; $('outsee').onclick = showOut; $('outall').onclick = () => { st.outs = { all: outro() }; sync(); };
   $('ending').onchange = e => { st.ending = e.target.value; sync(); if (st.play !== 'idle') { t = 3.9 / (st.speed / 100); playing(true); } else paint(); };
   $('play').onclick = e => { const b = e.target.closest('button'); if (b) { st.play = b.dataset.v; sync(); restart(); } };
   for (const k of ['names', 'date']) $(k).oninput = e => { st[k] = e.target.value; keep(); still(); };
@@ -1040,26 +1092,51 @@ Mediabunny was loaded twice. This will likely cause Mediabunny not to work corre
   $('toggle').onclick = () => { if (!on && st.play === 'once' && t >= len()) restart(); else playing(!on); };
   $('seek').oninput = e => { playing(false); t = +e.target.value * len(); paint(); };
   // เต็มจอ: เหลือแต่ภาพ ออกด้วย Esc, F หรือดับเบิลคลิก บนจอสัมผัส แตะหนึ่งครั้งเพื่อแสดงปุ่ม ปัดเพื่อเปลี่ยนแบบ
-  const root = document.documentElement, native = () => document.fullscreenElement || document.webkitFullscreenElement, tall = () => innerHeight > innerWidth; let from = 0, awake = null, fade = 0, told = false;
+  const root = document.documentElement, native = () => document.fullscreenElement || document.webkitFullscreenElement, tall = () => innerHeight > innerWidth; let from = 0, awake = null, fade = 0, told = guest;
   const wake = async () => { try { if (document.body.classList.contains('show') && document.visibilityState === 'visible' && !awake) { awake = await navigator.wakeLock.request('screen'); awake.addEventListener('release', () => awake = null); if (!document.body.classList.contains('show')) awake.release(); } } catch {} };
-  const hud = (v, ms = 3500) => { clearTimeout(fade); document.body.classList.toggle('touched', v); $('hud').inert = !v; if (v) { $('hicon').setAttribute('d', $('icon').getAttribute('d')); fade = setTimeout(() => hud(false), ms); } };
+  const hud = (v, ms = 3500) => { if (document.body.classList.contains('caged') && !busy) label(reel.key === plan() ? 'พร้อมแล้ว แตะเพื่อเปิดเต็มจอ' : 'ซ่อนแถบเบราว์เซอร์', v || reel.key === plan()); clearTimeout(fade); document.body.classList.toggle('touched', v); $('hud').inert = !v; if (v) { $('hicon').setAttribute('d', $('icon').getAttribute('d')); fade = setTimeout(() => hud(false), ms); } };
+  // iPhone ไม่ให้หน้าเว็บซ่อนแถบเบราว์เซอร์ ให้ได้เฉพาะวิดีโอ จึงสร้างวิดีโอพอดีจอแล้วเปิดด้วยตัวเล่นเต็มจอของเครื่อง
+  const reel = { el: null, key: '', job: 0 }, alone = () => navigator.standalone || matchMedia('(display-mode: standalone)').matches, can = () => 'webkitEnterFullscreen' in HTMLVideoElement.prototype && typeof VideoEncoder !== 'undefined';
+  const frame = () => { const k = Math.min(1080 / Math.min(screen.width, screen.height), devicePixelRatio || 1), a = Math.min(screen.width, screen.height) * k, b = Math.max(screen.width, screen.height) * k; return (tall() ? [a, b] : [b, a]).map(v => 2 * Math.round(v / 2)); }, plan = () => JSON.stringify([opts(), frame(), turned, st.fps]);
+  const label = (txt, keepOn) => { $('real').textContent = txt; $('real').classList.toggle('on', !!keepOn); };
+  const cage = v => { v = v && !alone() && can(); document.body.classList.toggle('caged', v); if (v) { label(reel.key === plan() ? 'พร้อมแล้ว แตะเพื่อเปิดเต็มจอ' : 'ซ่อนแถบเบราว์เซอร์', true); setTimeout(() => { if (!busy && reel.key !== plan()) $('real').classList.remove('on'); }, 7000); } else reel.job++; };
+  const openReel = () => { const v = reel.el; try { v.currentTime = 0; v.play()?.catch?.(() => {}); v.webkitEnterFullscreen(); } catch { label('เปิดเต็มจอไม่ได้ในหน้านี้ ลองเปิดจากลิงก์เว็บโดยตรง', true); } };
+  const makeReel = async () => {
+    if (busy) return; if (reel.key === plan()) return openReel(); const key = plan(), job = ++reel.job, [W, H] = frame(), loops = st.play !== 'once'; busy = true; $('go').disabled = true; label('กำลังเตรียม 0%', true);
+    try {
+      await Core.fonts(); const x = { turn: turned, stop: () => job !== reel.job, tell: n => label('กำลังเตรียม ' + n + '%', true) }; let blob; try { blob = await film('mp4', W, H, x); } catch (e) { if (x.stop()) throw e; const k = 720 / Math.min(W, H); blob = await film('mp4', ...[W, H].map(v => 2 * Math.round(v * k / 2)), x); }
+      const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.loop = loops; v.preload = 'auto'; v.className = 'reel'; v.src = URL.createObjectURL(blob);
+      await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error('เปิดวิดีโอไม่ได้')); document.body.append(v); v.load(); setTimeout(() => no(new Error('เปิดวิดีโอไม่ได้')), 8000); });
+      v.addEventListener('webkitendfullscreen', () => { v.pause(); playing(true); }); v.addEventListener('webkitbeginfullscreen', () => playing(false)); if (reel.el) { URL.revokeObjectURL(reel.el.src); reel.el.remove(); } reel.el = v; reel.key = key; label('พร้อมแล้ว แตะเพื่อเปิดเต็มจอ', true); say('');
+    } catch (e) { say(''); if (job === reel.job) label('เตรียมไม่สำเร็จ แตะเพื่อลองใหม่', true); }
+    busy = false; $('go').disabled = false; last = performance.now();
+  };
   const turn = v => { turned = v; document.body.classList.toggle('turned', v); size(); };
   const stage = v => {
+    v = v || guest;   // ลิงก์แบบดูอย่างเดียว ไม่มีหน้าแก้ไขให้กลับไป
     const was = document.body.classList.contains('show'); if (v && !was) from = scrollY; document.body.classList.toggle('show', v);
-    if (v !== was) { hud(false); turn(v && tall() && matchMedia('(pointer:coarse)').matches && st.ratio !== 'fit' && shape()[0] > shape()[1]); if (v) wake(); else { awake?.release(); $('tip').classList.remove('on'); scrollTo(0, from); } } else size();
+    if (v !== was) { hud(false); if (!v) cage(false); turn(v && tall() && matchMedia('(pointer:coarse)').matches && st.ratio !== 'fit' && shape()[0] > shape()[1]); if (v) wake(); else { awake?.release(); $('tip').classList.remove('on'); scrollTo(0, from); } } else size();
   };
   const leave = () => { if (native()) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {}); } catch {} } stage(false); };
-  $('full').onclick = async () => { stage(true); $('full').blur(); restart(); if (!told && matchMedia('(pointer:coarse)').matches) { told = true; $('tip').classList.add('on'); setTimeout(() => $('tip').classList.remove('on'), 2600); } try { await (root.requestFullscreen || root.webkitRequestFullscreen).call(root, { navigationUI: 'hide' }); wake(); } catch {} };
+  $('full').onclick = async () => { stage(true); $('full').blur(); restart(); if (!told && matchMedia('(pointer:coarse)').matches) { told = true; $('tip').classList.add('on'); setTimeout(() => $('tip').classList.remove('on'), 3200); } try { await (root.requestFullscreen || root.webkitRequestFullscreen).call(root, { navigationUI: 'hide' }); wake(); } catch { cage(true); } };
   for (const k of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(k, () => stage(!!native()));
   document.addEventListener('visibilitychange', wake);
   addEventListener('resize', () => { if (turned && !tall()) turn(false); });   // หมุนเครื่องจริงแล้ว ไม่ต้องหมุนภาพซ้ำ
   const f11 = matchMedia('(display-mode: fullscreen)'); f11.addEventListener('change', () => stage(f11.matches || !!native()));
-  $('stage').addEventListener('dblclick', e => { if (document.body.classList.contains('show') && !e.target.closest('#hud')) leave(); });
-  { let a = null; $('stage').addEventListener('pointerdown', e => { a = e.isPrimary && e.pointerType !== 'mouse' && document.body.classList.contains('show') && !e.target.closest('#hud') ? [e.clientX, e.clientY] : null; });
+  $('stage').addEventListener('dblclick', e => { if (guest) { if (!e.target.closest('#hud,#real')) $('hfull').click(); } else if (document.body.classList.contains('show') && !e.target.closest('#hud,#real')) leave(); });
+  { let a = null; $('stage').addEventListener('pointerdown', e => { a = e.isPrimary && e.pointerType !== 'mouse' && document.body.classList.contains('show') && !e.target.closest('#hud,#real') ? [e.clientX, e.clientY] : null; });
     $('stage').addEventListener('pointercancel', () => a = null);
     $('stage').addEventListener('pointerup', e => { if (!a) return; const dx = e.clientX - a[0], dy = e.clientY - a[1], [m, n] = turned ? [dy, dx] : [dx, dy]; a = null; $('tip').classList.remove('on'); if (Math.abs(m) > 50 && Math.abs(m) > 1.4 * Math.abs(n)) step(m < 0 ? 1 : -1); else if (Math.hypot(dx, dy) < 12) hud(!document.body.classList.contains('touched')); }); }
-  $('hx').onclick = leave; $('hturn').onclick = () => { turn(!turned); hud(true); }; $('hprev').onclick = () => { step(-1); hud(true); }; $('hnext').onclick = () => { step(1); hud(true); }; $('hplay').onclick = () => { $('toggle').click(); hud(true); };
-  addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey || (e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter'))) return; if (e.key === ' ') { e.preventDefault(); $('toggle').click(); } else if (e.key === 'Escape') leave(); else if (e.key === 'h' || e.key === 'H') $('side').click(); else if (e.key === 'f' || e.key === 'F') document.body.classList.contains('show') ? leave() : $('full').click(); else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') step(e.key === 'ArrowRight' ? 1 : -1); else if (e.key === 'l' || e.key === 'L') flip('fav', S[st.style].id); else if (e.key === 'x' || e.key === 'X') flip('hid', S[st.style].id); else { const i = '1234567890-='.indexOf(e.key); if (e.key.length === 1 && i >= 0 && S[i]) { st.style = i; sync(); restart(); } } });
+  $('real').onclick = makeReel; $('hx').onclick = leave; $('hfull').onclick = () => native() ? leave() : $('full').click();
+  if (guest) $('stage').addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.target.closest('#hud')) hud(true, 1800); }); $('hturn').onclick = () => { turn(!turned); hud(true); }; $('hprev').onclick = () => { step(-1); hud(true); }; $('hnext').onclick = () => { step(1); hud(true); }; $('hplay').onclick = () => { $('toggle').click(); hud(true); };
+  addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey || guest && !/^( |f|escape)$/i.test(e.key) || (e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter'))) return; if (e.key === ' ') { e.preventDefault(); $('toggle').click(); } else if (e.key === 'Escape') leave(); else if (e.key === 'h' || e.key === 'H') $('side').click(); else if (guest && /^f$/i.test(e.key)) $('hfull').click(); else if (e.key === 'f' || e.key === 'F') document.body.classList.contains('show') ? leave() : $('full').click(); else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') step(e.key === 'ArrowRight' ? 1 : -1); else if (e.key === 'l' || e.key === 'L') flip('fav', S[st.style].id); else if (e.key === 'x' || e.key === 'X') flip('hid', S[st.style].id); else { const i = '1234567890-='.indexOf(e.key); if (e.key.length === 1 && i >= 0 && S[i]) { st.style = i; sync(); restart(); } } });
+
+  // ---------- แชร์ ----------
+  $('sitebox').hidden = web; $('site').value = st.site; $('only').checked = st.only; $('send').hidden = !navigator.share; const told2 = m => { $('linkmsg').textContent = m; };
+  $('site').oninput = e => { st.site = e.target.value.slice(0, 300); keep(); }; $('only').onchange = e => { st.only = e.target.checked; keep(); told2(''); };
+  $('copy').onclick = async () => { const v = link(); try { await navigator.clipboard.writeText(v); } catch { $('link').focus(); $('link').select(); $('link').setSelectionRange(0, v.length); let ok = false; try { ok = document.execCommand('copy'); } catch {} if (!ok) return told2('คัดลอกอัตโนมัติไม่ได้ เลือกข้อความในช่องแล้วคัดลอกเอง'); } told2('คัดลอกลิงก์แล้ว'); };
+  $('send').onclick = async () => { try { await navigator.share({ title: st.names.trim() || document.title, url: link() }); } catch (e) { if (e.name !== 'AbortError') $('copy').click(); } };
+  $('link').onfocus = e => e.target.select(); addEventListener('hashchange', () => location.reload());
 
   // ---------- Export ----------
   const say = m => $('msg').textContent = m; let saver = null; const hosted = !!(window.claude && window.claude.use); if (hosted) window.claude.use('downloads').then(d => saver = d).catch(() => {});
@@ -1068,15 +1145,15 @@ Mediabunny was loaded twice. This will likely cause Mediabunny not to work corre
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
   function pixels() { if (st.ratio === 'own') return [st.ow, st.oh].map(v => 2 * Math.round(Math.max(64, v) / 2)); let [a, b] = shape(); if (st.ratio === 'fit') [a, b] = [16, 9]; const k = +st.size / Math.min(a, b); return [a * k, b * k].map(v => 2 * Math.round(v / 2)); }
-  async function film(kind, W, H) {
+  async function film(kind, W, H, x = {}) {
     const fps = +st.fps, c = document.createElement('canvas'), q = c.getContext('2d', { alpha: kind === 'webm' }), rate = Math.round(Math.min(90e6, W * H * fps * .13)), codec = kind === 'webm' ? 'vp9' : 'avc'; c.width = W; c.height = H;
     if (typeof VideoEncoder === 'undefined' || !await MB.canEncodeVideo(codec, { width: W, height: H, bitrate: rate })) throw new Error(kind === 'webm' ? 'เบราว์เซอร์นี้สร้าง WebM พื้นใสไม่ได้ ลองเปิดด้วย Chrome หรือ Edge บนคอมพิวเตอร์' : 'เบราว์เซอร์นี้สร้าง MP4 ขนาดนี้ไม่ได้ ลองลดความละเอียด หรือเปิดด้วย Chrome หรือ Edge บนคอมพิวเตอร์');
     const out = new MB.Output({ format: kind === 'webm' ? new MB.WebMOutputFormat() : new MB.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new MB.BufferTarget() });
     const src = new MB.CanvasSource(c, { codec, bitrate: rate, keyFrameInterval: 1, ...(kind === 'webm' ? { alpha: 'keep' } : {}) }); out.addVideoTrack(src, { frameRate: fps }); await out.start();
     const n = Math.round(len() * fps), o = opts({ clear: kind === 'webm' }), t0 = performance.now(); let rest = t0;
     for (let i = 0; i < n; i++) {
-      q.clearRect(0, 0, W, H); Core.draw(q, W, H, i / fps, o); await src.add(i / fps, 1 / fps);
-      if (performance.now() - rest > 60) { rest = performance.now(); $('meter').firstChild.style.width = (i + 1) / n * 100 + '%'; say(`กำลังสร้างวิดีโอ ${W}×${H} ที่ ${fps} fps: ${Math.round((i + 1) / n * 100)}%`); await new Promise(r => setTimeout(r)); }
+      q.clearRect(0, 0, W, H); if (x.turn) { q.save(); q.translate(W, 0); q.rotate(Math.PI / 2); Core.draw(q, H, W, i / fps, o); q.restore(); } else Core.draw(q, W, H, i / fps, o); await src.add(i / fps, 1 / fps);
+      if (performance.now() - rest > 60) { rest = performance.now(); $('meter').firstChild.style.width = (i + 1) / n * 100 + '%'; if (x.stop?.()) { await out.cancel(); throw new Error('ยกเลิก'); } x.tell?.(Math.round((i + 1) / n * 100)); say(`กำลังสร้างวิดีโอ ${W}×${H} ที่ ${fps} fps: ${Math.round((i + 1) / n * 100)}%`); await new Promise(r => setTimeout(r)); }
     }
     await out.finalize(); return new Blob([out.target.buffer], { type: kind === 'webm' ? 'video/webm' : 'video/mp4' });
   }
@@ -1096,7 +1173,7 @@ Mediabunny was loaded twice. This will likely cause Mediabunny not to work corre
     } catch (e) { say('Export ไม่สำเร็จ: ' + (e && e.message || e)); }
     busy = false; $('go').disabled = false; $('meter').hidden = true; last = performance.now();
   };
-  const ro = new ResizeObserver(size); ro.observe($('stage')); sync(); playing(on); if (!on) t = len(); thumbs(); Core.fonts().then(paint); requestAnimationFrame(n => { last = n; tick(n); });
+  const ro = new ResizeObserver(size); ro.observe($('stage')); if (guest) { document.body.classList.add('guest'); document.title = [st.names.trim(), st.date.trim()].filter(Boolean).join(' · ') || document.title; } sync(); if (guest) stage(true); playing(on); if (!on) t = len(); thumbs(); Core.fonts().then(paint); requestAnimationFrame(n => { last = n; tick(n); });
 }
 
 </script></body></html>
